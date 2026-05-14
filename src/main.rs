@@ -1,7 +1,11 @@
 mod assets;
+mod auth;
+mod db;
+mod handlers;
+mod templates;
 
-use actix_web::{App, HttpResponse, HttpServer, Responder, get};
-use maud::{Markup, html};
+use actix_web::{App, HttpResponse, HttpServer, get, web};
+use db::DbConfig;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -14,49 +18,14 @@ fn letter_banner(port: u16) -> String {
     )
 }
 
-fn layout(title: &str, content: Markup) -> Markup {
-    html! {
-        (maud::DOCTYPE)
-        html {
-            head {
-                meta charset="utf-8";
-                meta name="viewport" content="width=device-width, initial-scale=1";
-                title { (title) }
-                link rel="stylesheet" href="/assets/tachyons.css";
-            }
-            body .bg-near-white.dark-gray.serif.mw6.mw7-l.center.pa4.lh-copy {
-                (content)
-            }
-        }
-    }
-}
-
-#[get("/")]
-async fn index() -> impl Responder {
-    let body = layout(
-        "lettre",
-        html! {
-            header .tc.mt5.mb4 {
-                h1 .f-headline.serif.ma0 { "L" }
-                p .f4.mid-gray.mt2 { "Just articles" }
-            }
-            section {
-                p .mid-gray.tc { "Nothing here yet." }
-            }
-        },
-    );
-    HttpResponse::Ok()
-        .content_type("text/html; charset=utf-8")
-        .body(body.into_string())
-}
-
 #[get("/up")]
-async fn up() -> impl Responder {
+async fn up() -> HttpResponse {
     HttpResponse::Ok().finish()
 }
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
+    dotenvy::dotenv().ok();
     env_logger::init();
 
     let port: u16 = std::env::var("PORT")
@@ -66,11 +35,40 @@ async fn main() -> std::io::Result<()> {
 
     print!("{}", letter_banner(port));
 
-    HttpServer::new(|| {
+    let db_config = DbConfig::from_env().expect("Failed to configure database from environment");
+
+    match db_config.run_migrations().await {
+        Ok(()) => log::info!("Migrations completed"),
+        Err(e) => log::error!("Migration error: {e}"),
+    }
+
+    let db_data = web::Data::new(db_config);
+
+    HttpServer::new(move || {
         App::new()
-            .service(index)
+            .app_data(db_data.clone())
             .service(up)
             .service(assets::assets)
+            .service(handlers::index)
+            .service(handlers::audiences)
+            .service(handlers::login_page)
+            .service(handlers::login_post)
+            .service(handlers::logout_post)
+            .service(handlers::invite_page)
+            .service(handlers::invite_post)
+            .service(handlers::register_redirect)
+            .service(handlers::register_page)
+            .service(handlers::register_post)
+            .service(handlers::dashboard)
+            .service(handlers::new_article_page)
+            .service(handlers::create_article)
+            .service(handlers::edit_article_page)
+            .service(handlers::commit_article)
+            .service(handlers::publish_article)
+            .service(handlers::audience_page)
+            .service(handlers::article_page)
+            .service(handlers::new_audience_page)
+            .service(handlers::create_audience)
     })
     .bind(("0.0.0.0", port))?
     .run()

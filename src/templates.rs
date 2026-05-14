@@ -1,0 +1,20 @@
+use maud::{Markup, html};
+
+pub fn layout(title: &str, content: Markup) -> Markup {
+    html! {
+        (maud::DOCTYPE)
+        html {
+            head {
+                meta charset="utf-8";
+                meta name="viewport" content="width=device-width, initial-scale=1";
+                title { (title) }
+                link rel="stylesheet" href="/assets/tachyons.css";
+            }
+            body .bg-near-white.dark-gray.serif.mw6.mw7-l.center.pa4.lh-copy {
+                (content)
+            }
+            script src="/assets/fixi.js" {}
+            script src="/assets/moxi.js" {}
+        }
+    }
+}

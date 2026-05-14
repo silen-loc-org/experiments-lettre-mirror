@@ -8,9 +8,12 @@ actix-multipart = "0.7"
 actix-web = "4"
 argon2 = "0.5"
 chrono = "0.4"
+dotenvy = "0.15"
 env_logger = "0.11"
 log = "0.4"
 migs = "0.1.7"
+native-tls = "0.2"
+postgres-native-tls = "0.5"
 toml = "0.8"
 
 [dependencies.maud]
@@ -30,8 +33,12 @@ version = "1.0"
 features = ["full"]
 version = "1"
 
+[dependencies.tokio-postgres]
+features = ["with-chrono-0_4", "with-uuid-1"]
+version = "0.7"
+
 [dependencies.uuid]
-features = ["v4"]
+features = ["v4", "serde"]
 version = "1.23.0"
 
 [dev-dependencies.tokio]

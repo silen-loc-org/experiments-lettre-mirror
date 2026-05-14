@@ -73,11 +73,11 @@ pub async fn index(req: HttpRequest, db: web::Data<DbConfig>) -> HttpResponse {
     let author = auth::get_current_author(&req, &db).await;
 
     let body = html! {
-        header .tc.mt5.mb4 {
+        header .tl.mt5.mb4 {
             h1 .f-headline.serif.ma0 { "L" span .f2 { "ettre" } }
             p .f4.mid-gray.mt2 { "Just articles" }
         }
-        section .tc.mb5 {
+        section .tl.mb5 {
             @if let Some(ref art) = latest {
                 @let excerpt: String = art.content.chars().take(200).collect();
                 @let date_str = art.published_at.with_timezone(&chrono::Local).format("%B %-d, %Y").to_string();
@@ -94,9 +94,9 @@ pub async fn index(req: HttpRequest, db: web::Data<DbConfig>) -> HttpResponse {
         }
         section {
             @if let Some((_id, name)) = author {
-                p .tc { "hello, " (name) " — " a .link.dark-gray.dim href="/dashboard" { "dashboard" } }
+                p .tl { "hello, " (name) " — " a .link.dark-gray.dim href="/dashboard" { "dashboard" } }
             } @else {
-                p .tc { a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/login" { "author login" } }
+                p .tl { a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/login" { "author login" } }
             }
         }
     };
@@ -148,7 +148,7 @@ pub async fn audiences(_req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespon
                 }
             }
         }
-        nav .tc.mt4.mid-gray {
+        nav .tl.mt4.mid-gray {
             a .link.dark-gray.dim href="/" { "← back home" }
         }
     };
@@ -222,7 +222,7 @@ pub async fn audience_page(
                 }
             }
         }
-        nav .tc.mt4.mid-gray {
+        nav .tl.mt4.mid-gray {
             a .link.dark-gray.dim href="/audiences" { "← all audiences" }
         }
     };
@@ -293,7 +293,7 @@ pub async fn article_page(
                 }
             }
         }
-        nav .tc.mt4.mb5.mid-gray {
+        nav .tl.mt4.mb5.mid-gray {
             a .link.dark-gray.dim href={"/"(audience_slug)} { "← back to " (audience_slug) }
         }
     };
@@ -307,7 +307,7 @@ pub async fn article_page(
 pub async fn login_page(_req: HttpRequest) -> HttpResponse {
     let body = html! {
         section .mt5.mw5.center {
-            h1 .f2.serif.tc.mb3 { "sign in" }
+            h1 .f2.serif.tl.mb3 { "sign in" }
             form .measure action="/login" method="post" {
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="email" { "email" }
@@ -317,11 +317,11 @@ pub async fn login_page(_req: HttpRequest) -> HttpResponse {
                     label .db.mb1.f6.mid-gray for="password" { "password" }
                     input #password .pa2.w-100.ba.b--near-white type="password" name="password" required="";
                 }
-                div .tc {
+                div .tl {
                     button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5.hover-bg-light-gray type="submit" { "sign in" }
                 }
             }
-            p .tc.mid-gray.mt4.f6 { "need an account? " a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/invite" { "use an invite" } }
+            p .tl.mid-gray.mt4.f6 { "need an account? " a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/invite" { "use an invite" } }
         }
     };
 
@@ -408,14 +408,14 @@ pub async fn logout_post(req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespo
 pub async fn invite_page(_req: HttpRequest) -> HttpResponse {
     let body = html! {
         section .mt5.mw5.center {
-            h1 .f2.serif.tc.mb3 { "generate invite" }
-            p .f5.mid-gray.tc.mb4 { "enter the main key to create an invite ticket" }
+            h1 .f2.serif.tl.mb3 { "generate invite" }
+            p .f5.mid-gray.tl.mb4 { "enter the main key to create an invite ticket" }
             form .measure action="/invite" method="post" {
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="key" { "main key" }
                     input .pa2.w-100.ba.b--near-white type="password" name="key" required="";
                 }
-                div .tc {
+                div .tl {
                     button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "generate" }
                 }
             }
@@ -457,12 +457,12 @@ pub async fn invite_post(
             let invite_link = format!("/register/{code}");
             let body = html! {
                 section .mt5.mw5.center {
-                    h1 .f2.serif.tc.mb3 { "invite created" }
-                    p .f5.tc.mb4 { "share this link with the person you want to invite:" }
-                    div .pa3.ba.b--near-white.bg-light-gray.tc.mono.f6.break-all {
+                    h1 .f2.serif.tl.mb3 { "invite created" }
+                    p .f5.tl.mb4 { "share this link with the person you want to invite:" }
+                    div .pa3.ba.b--near-white.bg-light-gray.tl.mono.f6.break-all {
                         (invite_link)
                     }
-                    p .f6.mid-gray.tc.mt3 { "this link can only be used once" }
+                    p .f6.mid-gray.tl.mt3 { "this link can only be used once" }
                 }
             };
             HttpResponse::Ok()
@@ -510,8 +510,8 @@ pub async fn register_page(
     if valid.is_none() {
         let body = html! {
             section .mt5.mw5.center {
-                h1 .f2.serif.tc.mb3 { "invalid invite" }
-                p .f5.mid-gray.tc { "this invite code is not valid or has already been used" }
+                h1 .f2.serif.tl.mb3 { "invalid invite" }
+                p .f5.mid-gray.tl { "this invite code is not valid or has already been used" }
             }
         };
         return HttpResponse::Ok()
@@ -522,7 +522,7 @@ pub async fn register_page(
     let form_action = format!("/register/{code}");
     let body = html! {
         section .mt5.mw5.center {
-            h1 .f2.serif.tc.mb3 { "create account" }
+            h1 .f2.serif.tl.mb3 { "create account" }
             form .measure action=(form_action) method="post" {
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="display_name" { "display name" }
@@ -536,7 +536,7 @@ pub async fn register_page(
                     label .db.mb1.f6.mid-gray for="reg_password" { "password" }
                     input .pa2.w-100.ba.b--near-white type="password" name="password" required="";
                 }
-                div .tc {
+                div .tl {
                     button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "create account" }
                 }
             }
@@ -695,7 +695,7 @@ pub async fn dashboard(req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespons
                 }
             }
         }
-        nav .tc.mid-gray {
+        nav .tl.mid-gray {
             form action="/logout" method="post" style="display:inline" {
                 button .link.dark-gray.dim.bg-transparent.ba.b--near-white.pa2.ph3.serif.f6 type="submit" { "sign out" }
             }
@@ -734,9 +734,9 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
     if audience_list.is_empty() {
         let body = html! {
             section .mt5.mw5.center {
-                h1 .f2.serif.tc.mb3 { "no audiences yet" }
-                p .f5.mid-gray.tc { "you need at least one audience before creating articles" }
-                a .link.dark-gray.dim.db.tc.mt3 href="/dashboard" { "← back to dashboard" }
+                h1 .f2.serif.tl.mb3 { "no audiences yet" }
+                p .f5.mid-gray.tl { "you need at least one audience before creating articles" }
+                a .link.dark-gray.dim.db.tl.mt3 href="/dashboard" { "← back to dashboard" }
             }
         };
         return HttpResponse::Ok()
@@ -746,7 +746,7 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
 
     let body = html! {
         section .mt5.mw6.center {
-            h1 .f2.serif.tc.mb3 { "new article" }
+            h1 .f2.serif.tl.mb3 { "new article" }
             form .measure action="/dashboard/articles" method="post" {
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="title" { "title" }
@@ -772,11 +772,11 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
                     label .db.mb1.f6.mid-gray for="message" { "commit message" }
                     input #message .pa2.w-100.ba.b--near-white type="text" name="message" placeholder="initial draft";
                 }
-                div .tc {
+                div .tl {
                     button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "create" }
                 }
             }
-            a .link.dark-gray.dim.db.tc.mt4.f6 href="/dashboard" { "← back to dashboard" }
+            a .link.dark-gray.dim.db.tl.mt4.f6 href="/dashboard" { "← back to dashboard" }
         }
     };
 
@@ -930,8 +930,8 @@ pub async fn edit_article_page(
 
     let body = html! {
         section .mt5.mw6.center {
-            h1 .f2.serif.tc.mb1 { (title) }
-            p .f6.mid-gray.tc.mb4 { (audience_name) }
+            h1 .f2.serif.tl.mb1 { (title) }
+            p .f6.mid-gray.tl.mb4 { (audience_name) }
 
             form .mb4 action=(commit_action) method="post" {
                 div .mb3 {
@@ -942,7 +942,7 @@ pub async fn edit_article_page(
                     label .db.mb1.f6.mid-gray for="commit_msg" { "commit message" }
                     input #commit_msg .pa2.w-100.ba.b--near-white type="text" name="message" placeholder="what changed";
                 }
-                div .tc {
+                div .tl {
                     button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "save commit" }
                 }
             }
@@ -971,7 +971,7 @@ pub async fn edit_article_page(
                 }
             }
 
-            div .tc.mid-gray.f6 {
+            div .tl.mid-gray.f6 {
                 a .link.dark-gray.dim href="/dashboard" { "← back to dashboard" }
             }
         }
@@ -1141,7 +1141,7 @@ pub async fn new_audience_page(req: HttpRequest, db: web::Data<DbConfig>) -> Htt
 
     let body = html! {
         section .mt5.mw6.center {
-            h1 .f2.serif.tc.mb3 { "new audience" }
+            h1 .f2.serif.tl.mb3 { "new audience" }
             form .measure action="/dashboard/audiences" method="post" {
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="name" { "name" }
@@ -1155,11 +1155,11 @@ pub async fn new_audience_page(req: HttpRequest, db: web::Data<DbConfig>) -> Htt
                     label .db.mb1.f6.mid-gray for="description" { "description" }
                     textarea #description .pa2.w-100.ba.b--near-white style="min-height: 6rem;" name="description" {}
                 }
-                div .tc {
+                div .tl {
                     button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "create" }
                 }
             }
-            a .link.dark-gray.dim.db.tc.mt4.f6 href="/dashboard" { "← back to dashboard" }
+            a .link.dark-gray.dim.db.tl.mt4.f6 href="/dashboard" { "← back to dashboard" }
         }
     };
 
