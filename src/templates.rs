@@ -10,7 +10,7 @@ pub fn layout(title: &str, content: Markup) -> Markup {
                 title { (title) }
                 link rel="stylesheet" href="/assets/tachyons.css";
             }
-            body .bg-near-white.dark-gray.serif.mw6.mw7-l.center.pa4.lh-copy {
+            body .bg-near-white.dark-gray.serif.f3.mw6.mw7-l.center.pa5.lh-copy {
                 (content)
             }
             script src="/assets/fixi.js" {}

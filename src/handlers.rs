@@ -86,10 +86,10 @@ pub async fn index(req: HttpRequest, db: web::Data<DbConfig>) -> HttpResponse {
                 }
                 p .f5.mid-gray.mb2 { (date_str) }
                 p .f5.mid-gray { (excerpt) "…" }
-                a .link.dark-gray.dim href="/audiences" { "all audiences" }
+                a .link.dim.db.pa3.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.mt3 href="/audiences" { "all audiences →" }
             } @else {
                 p .mid-gray { "Nothing published yet." }
-                a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/audiences" { "browse audiences" }
+                a .link.dim.db.pa3.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray href="/audiences" { "browse audiences →" }
             }
         }
         section {
@@ -306,7 +306,7 @@ pub async fn article_page(
 #[get("/login")]
 pub async fn login_page(_req: HttpRequest) -> HttpResponse {
     let body = html! {
-        section .mt5.mw5.center {
+        section .mt5.mw7.center {
             h1 .f2.serif.tl.mb3 { "sign in" }
             form .measure action="/login" method="post" {
                 div .mb3 {
@@ -407,7 +407,7 @@ pub async fn logout_post(req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespo
 #[get("/invite")]
 pub async fn invite_page(_req: HttpRequest) -> HttpResponse {
     let body = html! {
-        section .mt5.mw5.center {
+        section .mt5.mw7.center {
             h1 .f2.serif.tl.mb3 { "generate invite" }
             p .f5.mid-gray.tl.mb4 { "enter the main key to create an invite ticket" }
             form .measure action="/invite" method="post" {
@@ -456,7 +456,7 @@ pub async fn invite_post(
         Ok(_) => {
             let invite_link = format!("/register/{code}");
             let body = html! {
-                section .mt5.mw5.center {
+                section .mt5.mw7.center {
                     h1 .f2.serif.tl.mb3 { "invite created" }
                     p .f5.tl.mb4 { "share this link with the person you want to invite:" }
                     div .pa3.ba.b--near-white.bg-light-gray.tl.mono.f6.break-all {
@@ -509,7 +509,7 @@ pub async fn register_page(
 
     if valid.is_none() {
         let body = html! {
-            section .mt5.mw5.center {
+            section .mt5.mw7.center {
                 h1 .f2.serif.tl.mb3 { "invalid invite" }
                 p .f5.mid-gray.tl { "this invite code is not valid or has already been used" }
             }
@@ -521,7 +521,7 @@ pub async fn register_page(
 
     let form_action = format!("/register/{code}");
     let body = html! {
-        section .mt5.mw5.center {
+        section .mt5.mw7.center {
             h1 .f2.serif.tl.mb3 { "create account" }
             form .measure action=(form_action) method="post" {
                 div .mb3 {
@@ -733,7 +733,7 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
 
     if audience_list.is_empty() {
         let body = html! {
-            section .mt5.mw5.center {
+            section .mt5.mw7.center {
                 h1 .f2.serif.tl.mb3 { "no audiences yet" }
                 p .f5.mid-gray.tl { "you need at least one audience before creating articles" }
                 a .link.dark-gray.dim.db.tl.mt3 href="/dashboard" { "← back to dashboard" }
@@ -745,7 +745,7 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
     }
 
     let body = html! {
-        section .mt5.mw6.center {
+        section .mt5.mw7.center {
             h1 .f2.serif.tl.mb3 { "new article" }
             form .measure action="/dashboard/articles" method="post" {
                 div .mb3 {
@@ -929,7 +929,7 @@ pub async fn edit_article_page(
     let commit_action = format!("/dashboard/articles/{article_id}/commit");
 
     let body = html! {
-        section .mt5.mw6.center {
+        section .mt5.mw7.center {
             h1 .f2.serif.tl.mb1 { (title) }
             p .f6.mid-gray.tl.mb4 { (audience_name) }
 
@@ -1140,7 +1140,7 @@ pub async fn new_audience_page(req: HttpRequest, db: web::Data<DbConfig>) -> Htt
     };
 
     let body = html! {
-        section .mt5.mw6.center {
+        section .mt5.mw7.center {
             h1 .f2.serif.tl.mb3 { "new audience" }
             form .measure action="/dashboard/audiences" method="post" {
                 div .mb3 {
