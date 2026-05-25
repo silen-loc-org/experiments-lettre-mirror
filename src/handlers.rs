@@ -109,11 +109,11 @@ pub async fn index(req: HttpRequest, db: web::Data<DbConfig>) -> HttpResponse {
     let author = auth::get_current_author(&req, &db).await;
 
     let body = html! {
-        header .tl.mt5.mb4 {
+        header .tl.mt5.mb4.mw7 {
             h1 .f-headline.serif.ma0 { "L" span .f2 { "ettre" } }
             p .f4.mid-gray.mt2 { "Just articles" }
         }
-        section .tl.mb5 {
+        section .tl.mb5.mw7 {
             @if let Some(ref art) = latest {
                 @let excerpt: String = strip_html_tags(&art.content).chars().take(200).collect();
                 @let date_str = art.published_at.with_timezone(&chrono::Local).format("%B %-d, %Y").to_string();
@@ -128,7 +128,7 @@ pub async fn index(req: HttpRequest, db: web::Data<DbConfig>) -> HttpResponse {
                 a .link.dim.db.pa3.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer href="/audiences" { "browse audiences →" }
             }
         }
-        section {
+        section .mw7 {
             @if let Some((_id, name)) = author {
                 p .tl { "hello, " (name) " — " a .link.dark-gray.dim href="/dashboard" { "dashboard" } }
             } @else {
@@ -168,11 +168,11 @@ pub async fn audiences(_req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespon
         .collect();
 
     let body = html! {
-        header .mt5.mb4 {
+        header .mt5.mb4.mw7 {
             h1 .f2.serif.ma0 { "audiences" }
             p .f5.mid-gray { "writing for every kind of reader" }
         }
-        section {
+        section .mw7 {
             @for aud in &audience_list {
                 article .mb4.pv3.bt.b--near-white {
                     a .link.dark-gray.dim href={"/"(&aud.slug)} {
@@ -245,11 +245,11 @@ pub async fn audience_page(
     let page_title = format!("{audience_name} — lettre");
 
     let body = html! {
-        header .mt5.mb4 {
+        header .mt5.mb4.mw7 {
             h1 .f2.serif.ma0 { (&audience_name) }
             p .f5.mid-gray { "an audience" }
         }
-        section {
+        section .mw7 {
             @for art in &article_list {
                 article .mb3.pv3.bt.b--near-white {
                     a .link.dark-gray.dim href={"/"(&slug)"/"(&art.slug)} {
@@ -313,7 +313,7 @@ pub async fn article_page(
     let page_title = format!("{title} — lettre");
 
     let body = html! {
-        article .mt5.mw7.lh-copy {
+        article .mt5.lh-copy style="max-width:83rem" {
             header .mb4 {
                 h1 .f2.serif.ma0.mb2 { (title) }
                 p .f6.mid-gray {
@@ -704,16 +704,16 @@ pub async fn dashboard(req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespons
         .collect();
 
     let body = html! {
-        header .mt5.mb4 {
+        header .mt5.mb4.mw7 {
             h1 .f2.serif.ma0 { "dashboard" }
             p .f5.mid-gray { "hello, " (author_name) }
         }
-        section .mb4 {
+        section .mb4.mw7 {
             a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.mr2.pointer href="/dashboard/articles/new" { "new article" }
             a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.mr2.pointer href="/dashboard/audiences/new" { "new audience" }
             a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.pointer href="/invite" { "invite author" }
         }
-        section .mb5 {
+        section .mb5.mw7 {
             @for art in &dash_articles {
                 @let edit_url = format!("/dashboard/articles/{}/edit", art.id);
                 article .mb3.pv3.bt.b--near-white {
@@ -964,53 +964,90 @@ pub async fn edit_article_page(
     let commit_action = format!("/dashboard/articles/{article_id}/commit");
 
     let body = html! {
-        section .mt5.mw7.center {
-            h1 .f2.serif.tl.mb1 { (title) }
-            p .f6.mid-gray.tl.mb4 { (audience_name) }
-
-            form .mb4 action=(commit_action) method="post" on-submit="q('#ed_content').value = window.quillEditor.getSemanticHTML()" {
-                div .mb3 {
-                    label .db.mb1.f6.mid-gray for="quill-editor" { "content" }
-                    div #quill-editor style="min-height: 20rem;" on-init="window.quillEditor = new Quill('#quill-editor', {theme: 'snow'})" {
-                        (maud::PreEscaped(&current_content))
-                    }
-                    textarea #ed_content style="display:none" name="content" {}
-                }
-                div .mb3 {
-                    label .db.mb1.f6.mid-gray for="commit_msg" { "commit message" }
-                    input #commit_msg .pa2.w-100.ba.b--near-white type="text" name="message" placeholder="what changed";
-                }
-                div .tl {
-                    button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "save commit" }
-                }
+        section .mt5 {
+            div .tl.mid-gray.f6.mb4 {
+                a .link.dark-gray.dim href="/dashboard" { "← back to dashboard" }
             }
 
-            @if !commit_list.is_empty() {
-                section .mb4 {
-                    h2 .f4.serif.mb2 { "commits" }
-                    @for commit in &commit_list {
-                        @let date_str = commit.created_at.with_timezone(&chrono::Local).format("%b %-d %H:%M").to_string();
-                        @let publish_action = format!("/dashboard/articles/{article_id}/publish");
-                        div .mb2.pv2.bt.b--near-white.flex.items-center {
-                            span .f6.mr2 { (date_str) }
-                            @if let Some(ref msg) = commit.message {
-                                span .f6.mid-gray { (msg) }
+            div .flex {
+                aside .w-50.pr4 {
+                    p .f7.mid-gray.ttu.tracked.mb3 { "preview" }
+                    article .lh-copy {
+                        header .mb4 {
+                            h1 .f2.serif.ma0.mb2 { (title) }
+                            p .f6.mid-gray { (audience_name) }
+                        }
+                        section #preview-content .measure.lh-copy.serif {
+                            (maud::PreEscaped(&current_content))
+                        }
+                    }
+                }
+
+                div .w-50.pl4.bl.b--near-white {
+                    form .mb4 action=(commit_action) method="post" on-submit="q('#ed_content').value = window.quillEditor.getSemanticHTML()" {
+                        div .mb3 {
+                            label .db.mb1.f6.mid-gray for="quill-editor" { "content" }
+                            div #quill-editor style="min-height: 20rem;" on-init="window.quillEditor = new Quill('#quill-editor', {theme: 'snow'}); window.quillEditor.on('text-change', () => { q('#preview-content').innerHTML = window.quillEditor.getSemanticHTML() })" {
+                                (maud::PreEscaped(&current_content))
                             }
-                            @if Some(commit.id) == published_commit_id {
-                                span .ml2.f7.dark-green { "published" }
-                            } @else {
-                                form .ml2 action=(publish_action) method="post" style="display:inline" {
-                                    input type="hidden" name="commit_id" value=(commit.id.to_string());
-                                    button .f7.ba.b--moon-gray.bg-near-white.serif.pa1.ph2.hover-bg-light-gray.dark-gray.dim.pointer type="submit" { "publish this" }
+                            textarea #ed_content style="display:none" name="content" {}
+                        }
+                        div .mb3 {
+                            label .db.mb1.f6.mid-gray for="commit_msg" { "commit message" }
+                            input #commit_msg .pa2.w-100.ba.b--near-white type="text" name="message" placeholder="what changed";
+                        }
+                        div .tl {
+                            button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "save commit" }
+                        }
+                    }
+
+                    @if !commit_list.is_empty() {
+                        section .mb4 {
+                            h2 .f4.serif.mb2 { "commits" }
+                            @for commit in commit_list.iter().take(2) {
+                                @let date_str = commit.created_at.with_timezone(&chrono::Local).format("%b %-d %H:%M").to_string();
+                                @let publish_action = format!("/dashboard/articles/{article_id}/publish");
+                                div .mb2.pv2.bt.b--near-white.flex.items-center {
+                                    span .f6.mr2 { (date_str) }
+                                    @if let Some(ref msg) = commit.message {
+                                        span .f6.mid-gray { (msg) }
+                                    }
+                                    @if Some(commit.id) == published_commit_id {
+                                        span .ml2.f7.dark-green { "published" }
+                                    } @else {
+                                        form .ml2 action=(publish_action) method="post" style="display:inline" {
+                                            input type="hidden" name="commit_id" value=(commit.id.to_string());
+                                            button .f7.ba.b--moon-gray.bg-near-white.serif.pa1.ph2.hover-bg-light-gray.dark-gray.dim.pointer type="submit" { "publish this" }
+                                        }
+                                    }
+                                }
+                            }
+                            @if commit_list.len() > 2 {
+                                details .mt2 {
+                                    summary .f6.mid-gray.pointer.mb2 { "older commits" }
+                                    @for commit in commit_list.iter().skip(2) {
+                                        @let date_str = commit.created_at.with_timezone(&chrono::Local).format("%b %-d %H:%M").to_string();
+                                        @let publish_action = format!("/dashboard/articles/{article_id}/publish");
+                                        div .mb2.pv2.bt.b--near-white.flex.items-center {
+                                            span .f6.mr2 { (date_str) }
+                                            @if let Some(ref msg) = commit.message {
+                                                span .f6.mid-gray { (msg) }
+                                            }
+                                            @if Some(commit.id) == published_commit_id {
+                                                span .ml2.f7.dark-green { "published" }
+                                            } @else {
+                                                form .ml2 action=(publish_action) method="post" style="display:inline" {
+                                                    input type="hidden" name="commit_id" value=(commit.id.to_string());
+                                                    button .f7.ba.b--moon-gray.bg-near-white.serif.pa1.ph2.hover-bg-light-gray.dark-gray.dim.pointer type="submit" { "publish this" }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
-
-            div .tl.mid-gray.f6 {
-                a .link.dark-gray.dim href="/dashboard" { "← back to dashboard" }
             }
         }
     };
