@@ -49,7 +49,7 @@ version = "1"
 [package]
 edition = "2024"
 name = "lettre"
-version = "0.1.8"
+version = "0.1.9"
 
 [spruce]
 additional_tools = []
