@@ -6,6 +6,42 @@ use chrono::{DateTime, Utc};
 use maud::html;
 use uuid::Uuid;
 
+fn render_content(raw: &str) -> String {
+    if raw.contains("<p>") || raw.contains("<br") {
+        raw.to_string()
+    } else {
+        let escaped = raw
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;");
+        format!(
+            "<p>{}</p>",
+            escaped.replace("\n\n", "</p><p>").replace('\n', "<br>")
+        )
+    }
+}
+
+fn strip_html_tags(html: &str) -> String {
+    let mut result = String::with_capacity(html.len());
+    let mut in_tag = false;
+    for ch in html.chars() {
+        if ch == '<' {
+            in_tag = true;
+        } else if ch == '>' {
+            in_tag = false;
+        } else if !in_tag {
+            result.push(ch);
+        }
+    }
+    result
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+}
+
 struct LatestArticle {
     slug: String,
     title: String,
@@ -79,7 +115,7 @@ pub async fn index(req: HttpRequest, db: web::Data<DbConfig>) -> HttpResponse {
         }
         section .tl.mb5 {
             @if let Some(ref art) = latest {
-                @let excerpt: String = art.content.chars().take(200).collect();
+                @let excerpt: String = strip_html_tags(&art.content).chars().take(200).collect();
                 @let date_str = art.published_at.with_timezone(&chrono::Local).format("%B %-d, %Y").to_string();
                 a .link.dark-gray.dim href={"/"(&art.audience_slug)"/"(&art.slug)} {
                     h2 .f2.serif.mb1 { (&art.title) }
@@ -273,8 +309,8 @@ pub async fn article_page(
         .with_timezone(&chrono::Local)
         .format("%B %-d, %Y")
         .to_string();
+    let content_html = render_content(&content_text);
     let page_title = format!("{title} — lettre");
-    let paragraphs: Vec<&str> = content_text.split("\n\n").collect();
 
     let body = html! {
         article .mt5.mw7.lh-copy {
@@ -288,9 +324,7 @@ pub async fn article_page(
                 }
             }
             section .measure-wide.lh-copy.serif {
-                @for paragraph in &paragraphs {
-                    p .mb3 { (paragraph) }
-                }
+                (maud::PreEscaped(&content_html))
             }
         }
         nav .tl.mt4.mb5.mid-gray {
@@ -747,7 +781,7 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
     let body = html! {
         section .mt5.mw7.center {
             h1 .f2.serif.tl.mb3 { "new article" }
-            form .measure action="/dashboard/articles" method="post" {
+            form .measure action="/dashboard/articles" method="post" on-submit="q('#content').value = window.quillEditor.getSemanticHTML()" {
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="title" { "title" }
                     input #title .pa2.w-100.ba.b--near-white type="text" name="title" required="";
@@ -765,8 +799,9 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
                     }
                 }
                 div .mb3 {
-                    label .db.mb1.f6.mid-gray for="content" { "content" }
-                    textarea #content .pa2.w-100.ba.b--near-white style="min-height: 20rem; font-family: serif; line-height: 1.6;" name="content" required="" {}
+                    label .db.mb1.f6.mid-gray for="quill-editor" { "content" }
+                    div #quill-editor style="min-height: 20rem;" on-init="window.quillEditor = new Quill('#quill-editor', {theme: 'snow', placeholder: 'write your article…'})" {}
+                    textarea #content style="display:none" name="content" {}
                 }
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="message" { "commit message" }
@@ -933,10 +968,13 @@ pub async fn edit_article_page(
             h1 .f2.serif.tl.mb1 { (title) }
             p .f6.mid-gray.tl.mb4 { (audience_name) }
 
-            form .mb4 action=(commit_action) method="post" {
+            form .mb4 action=(commit_action) method="post" on-submit="q('#ed_content').value = window.quillEditor.getSemanticHTML()" {
                 div .mb3 {
-                    label .db.mb1.f6.mid-gray for="ed_content" { "content" }
-                    textarea #ed_content .pa2.w-100.ba.b--near-white style="min-height: 20rem; font-family: serif; line-height: 1.6;" name="content" required="" { (current_content) }
+                    label .db.mb1.f6.mid-gray for="quill-editor" { "content" }
+                    div #quill-editor style="min-height: 20rem;" on-init="window.quillEditor = new Quill('#quill-editor', {theme: 'snow'})" {
+                        (maud::PreEscaped(&current_content))
+                    }
+                    textarea #ed_content style="display:none" name="content" {}
                 }
                 div .mb3 {
                     label .db.mb1.f6.mid-gray for="commit_msg" { "commit message" }
