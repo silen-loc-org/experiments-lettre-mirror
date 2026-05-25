@@ -86,17 +86,17 @@ pub async fn index(req: HttpRequest, db: web::Data<DbConfig>) -> HttpResponse {
                 }
                 p .f5.mid-gray.mb2 { (date_str) }
                 p .f5.mid-gray { (excerpt) "…" }
-                a .link.dim.db.pa3.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.mt3 href="/audiences" { "all audiences →" }
+                a .link.dim.db.pa3.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.mt3.pointer href="/audiences" { "all audiences →" }
             } @else {
                 p .mid-gray { "Nothing published yet." }
-                a .link.dim.db.pa3.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray href="/audiences" { "browse audiences →" }
+                a .link.dim.db.pa3.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer href="/audiences" { "browse audiences →" }
             }
         }
         section {
             @if let Some((_id, name)) = author {
                 p .tl { "hello, " (name) " — " a .link.dark-gray.dim href="/dashboard" { "dashboard" } }
             } @else {
-                p .tl { a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/login" { "author login" } }
+                p .tl { a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.pointer href="/login" { "author login" } }
             }
         }
     };
@@ -318,10 +318,10 @@ pub async fn login_page(_req: HttpRequest) -> HttpResponse {
                     input #password .pa2.w-100.ba.b--near-white type="password" name="password" required="";
                 }
                 div .tl {
-                    button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5.hover-bg-light-gray type="submit" { "sign in" }
+                    button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "sign in" }
                 }
             }
-            p .tl.mid-gray.mt4.f6 { "need an account? " a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/invite" { "use an invite" } }
+            p .tl.mid-gray.mt4.f6 { "need an account? " a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.pointer href="/invite" { "use an invite" } }
         }
     };
 
@@ -416,7 +416,7 @@ pub async fn invite_page(_req: HttpRequest) -> HttpResponse {
                     input .pa2.w-100.ba.b--near-white type="password" name="key" required="";
                 }
                 div .tl {
-                    button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "generate" }
+                    button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "generate" }
                 }
             }
         }
@@ -537,7 +537,7 @@ pub async fn register_page(
                     input .pa2.w-100.ba.b--near-white type="password" name="password" required="";
                 }
                 div .tl {
-                    button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "create account" }
+                    button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "create account" }
                 }
             }
         }
@@ -675,9 +675,9 @@ pub async fn dashboard(req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespons
             p .f5.mid-gray { "hello, " (author_name) }
         }
         section .mb4 {
-            a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.mr2 href="/dashboard/articles/new" { "new article" }
-            a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.mr2 href="/dashboard/audiences/new" { "new audience" }
-            a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href="/invite" { "invite author" }
+            a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.mr2.pointer href="/dashboard/articles/new" { "new article" }
+            a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.mr2.pointer href="/dashboard/audiences/new" { "new audience" }
+            a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.pointer href="/invite" { "invite author" }
         }
         section .mb5 {
             @for art in &dash_articles {
@@ -691,13 +691,13 @@ pub async fn dashboard(req: HttpRequest, db: web::Data<DbConfig>) -> HttpRespons
                             span .ml2.f7.mid-gray { "draft" }
                         }
                     }
-                    p .f6.mid-gray { (&art.audience_name) " — " a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray href=(edit_url) { "edit" } }
+                    p .f6.mid-gray { (&art.audience_name) " — " a .link.dim.pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.pointer href=(edit_url) { "edit" } }
                 }
             }
         }
         nav .tl.mid-gray {
             form action="/logout" method="post" style="display:inline" {
-                button .link.dark-gray.dim.bg-transparent.ba.b--near-white.pa2.ph3.serif.f6 type="submit" { "sign out" }
+                button .pa2.ph3.ba.b--moon-gray.bg-near-white.serif.f6.hover-bg-light-gray.dark-gray.dim.pointer type="submit" { "sign out" }
             }
         }
     };
@@ -773,7 +773,7 @@ pub async fn new_article_page(req: HttpRequest, db: web::Data<DbConfig>) -> Http
                     input #message .pa2.w-100.ba.b--near-white type="text" name="message" placeholder="initial draft";
                 }
                 div .tl {
-                    button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "create" }
+                    button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "create" }
                 }
             }
             a .link.dark-gray.dim.db.tl.mt4.f6 href="/dashboard" { "← back to dashboard" }
@@ -943,7 +943,7 @@ pub async fn edit_article_page(
                     input #commit_msg .pa2.w-100.ba.b--near-white type="text" name="message" placeholder="what changed";
                 }
                 div .tl {
-                    button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "save commit" }
+                    button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "save commit" }
                 }
             }
 
@@ -963,7 +963,7 @@ pub async fn edit_article_page(
                             } @else {
                                 form .ml2 action=(publish_action) method="post" style="display:inline" {
                                     input type="hidden" name="commit_id" value=(commit.id.to_string());
-                                    button .f7.link.dark-gray.dim.ba.pa1.ph2 type="submit" { "publish this" }
+                                    button .f7.ba.b--moon-gray.bg-near-white.serif.pa1.ph2.hover-bg-light-gray.dark-gray.dim.pointer type="submit" { "publish this" }
                                 }
                             }
                         }
@@ -1156,7 +1156,7 @@ pub async fn new_audience_page(req: HttpRequest, db: web::Data<DbConfig>) -> Htt
                     textarea #description .pa2.w-100.ba.b--near-white style="min-height: 6rem;" name="description" {}
                 }
                 div .tl {
-                    button .pa2.ph4.ba.b--near-white.bg-near-white.serif.f5 type="submit" { "create" }
+                    button .pa2.ph4.ba.b--moon-gray.bg-near-white.serif.f5.hover-bg-light-gray.dark-gray.pointer type="submit" { "create" }
                 }
             }
             a .link.dark-gray.dim.db.tl.mt4.f6 href="/dashboard" { "← back to dashboard" }
